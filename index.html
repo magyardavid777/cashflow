@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="hu" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cash·Flow Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════ SIDEBAR ═══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-text">Cash<span class="logo-dot">·</span>Flow</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-view="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-view="tranzakciok">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="8" y1="6" x2="21" y2="6"/>
+          <line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/>
+          <circle cx="3" cy="6" r="1.2" fill="currentColor" stroke="none"/>
+          <circle cx="3" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+          <circle cx="3" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Tranzakciók</span>
+      </a>
+      <a href="#" class="nav-item" data-view="kategoriak">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+        </svg>
+        <span>Kategóriák</span>
+      </a>
+      <a href="#" class="nav-item" data-view="import">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span>Importálás</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span id="last-updated">Utolsó frissítés: —</span>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════ MAIN ═══════ -->
+  <main class="main-content" id="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar" id="topbar">
+      <h1 class="view-title" id="view-title">Dashboard</h1>
+      <div class="topbar-right">
+        <!-- Quick filters -->
+        <div class="quick-filters">
+          <button class="pill active" data-quick="month">Ez a hónap</button>
+          <button class="pill" data-quick="prev-month">Előző hónap</button>
+          <button class="pill" data-quick="year">Ez az év</button>
+          <button class="pill" data-quick="all">Összes</button>
+        </div>
+        <!-- Date range -->
+        <div class="date-range">
+          <input type="date" id="date-from" class="date-input" />
+          <span class="date-sep">→</span>
+          <input type="date" id="date-to" class="date-input" />
+        </div>
+        <!-- Export CSV -->
+        <button class="icon-btn" id="export-btn" title="Export CSV">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+        <!-- Theme toggle -->
+        <button class="icon-btn" id="theme-btn" title="Téma váltás">
+          <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="display:none">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ══════════════ DASHBOARD VIEW ══════════════ -->
+    <section class="view active" id="view-dashboard">
+
+      <!-- Stat cards -->
+      <div class="stat-grid">
+        <div class="stat-card" id="card-bevetel">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div class="stat-label">Összes bevétel</div>
+          <div class="stat-value success" id="val-bevetel">—</div>
+          <div class="stat-trend" id="trend-bevetel">—</div>
+        </div>
+        <div class="stat-card" id="card-kiadas">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 12V22H4V12"/>
+              <path d="M22 7H2v5h20V7z"/>
+              <path d="M12 22V7"/>
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+            </svg>
+          </div>
+          <div class="stat-label">Összes kiadás</div>
+          <div class="stat-value danger" id="val-kiadas">—</div>
+          <div class="stat-trend" id="trend-kiadas">—</div>
+        </div>
+        <div class="stat-card" id="card-netto">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+              <polyline points="16 7 22 7 22 13"/>
+            </svg>
+          </div>
+          <div class="stat-label">Nettó egyenleg</div>
+          <div class="stat-value blue" id="val-netto">—</div>
+          <div class="stat-trend" id="trend-netto">—</div>
+        </div>
+        <div class="stat-card" id="card-tranz">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <div class="stat-label">Tranzakciók száma</div>
+          <div class="stat-value" id="val-tranz">—</div>
+          <div class="stat-trend" id="trend-tranz">—</div>
+        </div>
+      </div>
+
+      <!-- Charts row 1 -->
+      <div class="chart-grid-2">
+        <div class="chart-card chart-card--wide">
+          <div class="chart-card-header">
+            <span class="chart-title">Bevétel vs Kiadás — havi bontás</span>
+          </div>
+          <div class="chart-wrap" style="height:320px">
+            <canvas id="chart-bar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row 2 -->
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-title">Egyenleg trend</span>
+          </div>
+          <div class="chart-wrap" style="height:220px">
+            <canvas id="chart-line"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <span class="chart-title">Havi nettó</span>
+          </div>
+          <div class="chart-wrap" style="height:220px">
+            <canvas id="chart-net"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row 3 — donut -->
+      <div class="chart-grid-2">
+        <div class="chart-card chart-card--wide">
+          <div class="chart-card-header">
+            <span class="chart-title">Kiadások kategória bontás</span>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut-canvas-wrap">
+              <canvas id="chart-donut"></canvas>
+              <div class="donut-center-label">
+                <span class="donut-center-title">Kiadások</span>
+                <span class="donut-center-sum" id="donut-sum">—</span>
+              </div>
+            </div>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════ TRANZAKCIÓK VIEW ══════════════ -->
+    <section class="view" id="view-tranzakciok">
+      <div class="table-filters">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="search-input" class="search-input" placeholder="Keresés leírásban, kategóriában…" />
+        </div>
+        <select id="type-filter" class="filter-select">
+          <option value="all">Összes típus</option>
+          <option value="bevétel">Bevétel</option>
+          <option value="kiadás">Kiadás</option>
+        </select>
+        <select id="cat-filter" class="filter-select">
+          <option value="all">Összes kategória</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="tranz-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-col="datum">
+                Dátum
+                <svg class="sort-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </th>
+              <th class="sortable" data-col="leiras">
+                Leírás
+                <svg class="sort-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </th>
+              <th class="sortable" data-col="kategoria">
+                Kategória
+                <svg class="sort-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </th>
+              <th class="sortable" data-col="osszeg">
+                Összeg
+                <svg class="sort-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </th>
+              <th>Típus</th>
+            </tr>
+          </thead>
+          <tbody id="tranz-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span class="page-info" id="page-info">—</span>
+        <div class="page-btns">
+          <button class="page-btn" id="prev-page">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Előző
+          </button>
+          <button class="page-btn" id="next-page">
+            Következő
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ KATEGÓRIÁK VIEW ══════════════ -->
+    <section class="view" id="view-kategoriak">
+      <div class="cat-grid" id="cat-grid"></div>
+    </section>
+
+    <!-- ══════════════ IMPORT VIEW ══════════════ -->
+    <section class="view" id="view-import">
+      <div class="import-card">
+        <h2 class="import-title">CSV Importálás</h2>
+        <p class="import-desc">Elvárt fejléc: <code>datum,leiras,kategoria,osszeg,tipus</code></p>
+
+        <div class="drop-zone" id="drop-zone">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="drop-icon">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="drop-text">Húzd ide a CSV fájlt, vagy kattints a tallózáshoz</p>
+          <input type="file" id="csv-file-input" accept=".csv" class="file-input-hidden" />
+        </div>
+
+        <div id="import-error" class="import-error" style="display:none"></div>
+
+        <div id="import-preview" style="display:none">
+          <h3 class="preview-title">Előnézet (első 10 sor)</h3>
+          <div class="table-wrap">
+            <table class="data-table" id="preview-table">
+              <thead id="preview-thead"></thead>
+              <tbody id="preview-tbody"></tbody>
+            </table>
+          </div>
+          <div class="import-actions">
+            <button class="btn btn-primary" id="import-confirm-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Adatok betöltése
+            </button>
+            <button class="btn btn-ghost" id="import-cancel-btn">Mégsem</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════ MOBILE TAB BAR ════════════════ -->
+  <nav class="mobile-tabbar" id="mobile-tabbar">
+    <a href="#" class="tab-item active" data-view="dashboard">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span>Dashboard</span>
+    </a>
+    <a href="#" class="tab-item" data-view="tranzakciok">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <circle cx="3" cy="6" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="3" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="3" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>Tranzakciók</span>
+    </a>
+    <a href="#" class="tab-item" data-view="kategoriak">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
+      </svg>
+      <span>Kategóriák</span>
+    </a>
+    <a href="#" class="tab-item" data-view="import">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <span>Import</span>
+    </a>
+  </nav>
+
+  <script src="js/chart.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
